@@ -18,5 +18,15 @@ resource "azurerm_qumulo_file_system" "qumulo_file_systems" {
   plan_id             = each.value.plan_id
   publisher_id        = each.value.publisher_id
   tags                = each.value.tags
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
