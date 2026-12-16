@@ -57,6 +57,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.qumulo_file_systems : (
+        (v.admin_password_key_vault_id == null) == (v.admin_password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both admin_password_key_vault_id and admin_password_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.qumulo_file_systems : (
         can(regex("^[a-zA-Z0-9][a-zA-Z0-9-]{0,13}[a-zA-Z0-9]$", v.name))
       )
     ])
@@ -97,6 +105,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.qumulo_file_systems : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.qumulo_file_systems : (
         v.admin_password == null || (length(v.admin_password) >= 8)
       )
     ])
@@ -108,7 +124,15 @@ EOT
         contains(["Cold_LRS", "Hot_LRS", "Hot_ZRS"], v.storage_sku)
       )
     ])
-    error_message = "must be one of: Cold_LRS, Hot_LRS, Hot_ZRS"
+    error_message = "must be one of: \"Cold_LRS\", \"Hot_LRS\", \"Hot_ZRS\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.qumulo_file_systems : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.subnet_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -150,6 +174,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
