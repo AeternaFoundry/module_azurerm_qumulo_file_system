@@ -68,7 +68,7 @@ EOT
         can(regex("^[a-zA-Z0-9][a-zA-Z0-9-]{0,13}[a-zA-Z0-9]$", v.name))
       )
     ])
-    error_message = "[from validate.FileSystemName: must match ^[a-zA-Z0-9][a-zA-Z0-9-]{0,13}[a-zA-Z0-9]$]"
+    error_message = "must be between 2 and 15 characters in length, must not begin or end with a hyphen and may only contain alphanumeric characters and hyphens"
   }
   validation {
     condition = alltrue([
